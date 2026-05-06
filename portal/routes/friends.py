@@ -61,6 +61,8 @@ def send_request(user_id):
             and_(Friendship.user_id == friend.id, Friendship.friend_id == current_user.id)
         )
     ).first()
+
+    req = None
     if existing:
         if existing.status == 'accepted':
             flash('Вы уже друзья')
@@ -74,6 +76,7 @@ def send_request(user_id):
             existing.user_id = current_user.id
             existing.friend_id = friend.id
             db.session.commit()
+            req = existing
             flash('Заявка отправлена повторно')
     else:
         req = Friendship(user_id=current_user.id, friend_id=friend.id, status='pending')
@@ -81,7 +84,7 @@ def send_request(user_id):
         db.session.commit()
         flash('Заявка отправлена')
 
-    if friend.telegram_chat_id and friend.notification_method in ['telegram', 'both']:
+    if req and friend.telegram_chat_id and friend.notification_method in ['telegram', 'both']:
         bot = get_bot()
         if bot:
             accept_url = url_for('friends.accept_request', request_id=req.id, _external=True)

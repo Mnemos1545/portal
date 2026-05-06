@@ -5,7 +5,6 @@ from datetime import datetime, timedelta
 
 api_bp = Blueprint('api', __name__)
 
-# Notes API
 @api_bp.route('/notes', methods=['GET'])
 @login_required
 def get_notes():
@@ -41,7 +40,6 @@ def delete_note_api(id):
     db.session.commit()
     return jsonify({'message': 'Note deleted'})
 
-# Events API
 @api_bp.route('/events', methods=['GET'])
 @login_required
 def get_events():
@@ -90,11 +88,9 @@ def delete_event_api(id):
     db.session.commit()
     return jsonify({'message': 'Event deleted'})
 
-# ===== Браузерные уведомления =====
 @api_bp.route('/notifications/upcoming', methods=['GET'])
 @login_required
 def get_upcoming_notifications():
-    """Возвращает список событий, для которых пора показать браузерное уведомление"""
     now = datetime.now()
     as_participant = EventParticipant.query.filter_by(user_id=current_user.id, status='accepted').subquery()
     events_as_participant = Event.query.join(as_participant, Event.id == as_participant.c.event_id).filter(
@@ -130,7 +126,11 @@ def mark_notification_shown():
     if not event_id:
         return jsonify({'error': 'event_id required'}), 400
     event = Event.query.get_or_404(event_id)
-    if event.author != current_user:
+    is_author = event.user_id == current_user.id
+    is_participant = EventParticipant.query.filter_by(
+        event_id=event.id, user_id=current_user.id, status='accepted'
+    ).first() is not None
+    if not is_author and not is_participant:
         return jsonify({'error': 'Forbidden'}), 403
     event.browser_notification_sent = True
     db.session.commit()
