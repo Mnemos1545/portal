@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}MyPortal{% endblock %}</title>
+    <style>html,body{background:#0a0a0a;}</style>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -132,17 +133,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        window.addEventListener('load', function() {
-            setTimeout(function() {
-                document.getElementById('loader').classList.add('loader--hidden');
-            }, 500);
-        });
-
-        document.addEventListener('click', function(e) {
-            if (e.target.tagName === 'A' && !e.target.target && e.target.href) {
-                document.getElementById('loader').classList.remove('loader--hidden');
-            }
-        });
 
         function requestNotificationPermission() {
             if (!("Notification" in window)) {
