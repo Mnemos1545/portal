@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from models import db, User
-from werkzeug.urls import url_parse
+from urllib.parse import urlsplit
 from werkzeug.utils import secure_filename
 import os
 import uuid
@@ -51,7 +51,7 @@ def login():
             return redirect(url_for('auth.login'))
         login_user(user)
         next_page = request.args.get('next')
-        if not next_page or url_parse(next_page).netloc != '':
+        if not next_page or urlsplit(next_page).netloc != '':
             next_page = url_for('index')
         return redirect(next_page)
     return render_template('auth/login.html')
