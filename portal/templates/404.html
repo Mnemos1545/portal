@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — Страница не найдена | MyPortal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--black);
+            color: var(--white);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, var(--blue-light), var(--blue-dark), var(--blue-deep), var(--blue-primary), var(--blue-light));
+            opacity: 0.15;
+            animation: holographic-rotate 20s linear infinite;
+            z-index: -2;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            backdrop-filter: blur(150px);
+            z-index: -1;
+        }
+
+        @keyframes holographic-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .main-wrapper {
+            display: flex;
+            position: relative;
+            transform-style: preserve-3d;
+            perspective: 400px;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 60vh;
+            margin-top: -5vh;
+        }
+
+        .sphere-wrapper {
+            transform-style: preserve-3d;
+            width: 400px;
+            height: 400px;
+            position: relative;
+            animation: rotate3d 10s linear infinite;
+        }
+
+        .plane {
+            position: absolute;
+            transform-style: preserve-3d;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+        }
+
+        .spoke {
+            transform-origin: 0 0;
+            transform-style: preserve-3d;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            height: 200px;
+            width: 0;
+        }
+
+        .dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            left: -3px;
+            top: 100%;
+            transform: rotateX(90deg);
+            box-shadow: 0 0 10px currentColor;
+            animation: pulsate 0.5s infinite alternate both;
+        }
+
+        {% for i in range(1, 13) %}
+        .plane-{{ i }} {
+            transform: rotateY({{ (180 / 12 * i) }}deg);
+        }
+        {% endfor %}
+
+        {% for j in range(1, 37) %}
+        .spoke-{{ j }} {
+            transform: rotateZ({{ (360 / 36 * j) }}deg);
+        }
+        {% endfor %}
+
+        {% for j in range(1, 37) %}
+            {% set hue = 200 + (j * 40 / 36) %}  {# от 200° (голубой) до 240° (синий) #}
+            {% set delay = (j / 36) %}
+            .spoke-{{ j }} .dot {
+                background: hsl({{ hue }}, 100%, 60%);
+                animation-delay: {{ delay }}s;
+            }
+        {% endfor %}
+
+        @keyframes rotate3d {
+            0% { transform: rotate3d(1, 1, 1, 0deg); }
+            25% { transform: rotate3d(1, 1, 1, 90deg); }
+            50% { transform: rotate3d(1, 1, 1, 180deg); }
+            75% { transform: rotate3d(1, 1, 1, 270deg); }
+            100% { transform: rotate3d(1, 1, 1, 360deg); }
+        }
+
+        @keyframes pulsate {
+            0% {
+                transform: rotateX(90deg) scale(0.3) translateZ(20px);
+                opacity: 0.6;
+            }
+            100% {
+                transform: rotateX(90deg) scale(1) translateZ(0px);
+                opacity: 1;
+            }
+        }
+
+        .error-content {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            margin-top: 20px;
+        }
+
+        .error-content h1 {
+            font-size: 8rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0;
+            line-height: 1;
+            text-shadow: 0 0 30px rgba(79, 172, 254, 0.5);
+        }
+
+        .error-content p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .btn-home {
+            display: inline-block;
+            padding: 0.75rem 2.5rem;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .sphere-wrapper {
+                width: 200px;
+                height: 200px;
+            }
+            .spoke {
+                height: 100px;
+            }
+            .error-content h1 {
+                font-size: 5rem;
+            }
+            .error-content p {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="sphere-wrapper">
+            {% for i in range(1, 13) %}
+            <div class="plane plane-{{ i }}">
+                {% for j in range(1, 37) %}
+                <div class="spoke spoke-{{ j }}">
+                    <div class="dot"></div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="error-content">
+        <h1>404</h1>
+        <p>Страница не найдена</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-home">
+            <i class="fas fa-home me-2"></i>На главную
+        </a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Мои заметки{% endblock %}
+{% block content %}
+    <h1 class="mb-4"><i class="fas fa-sticky-note me-3"></i>Мои заметки</h1>
+    <a href="{{ url_for('notes.create_note') }}" class="btn btn-primary mb-4"><i class="fas fa-plus me-2"></i>Создать заметку</a>
+
+    <div class="row">
+        {% for note in notes %}
+            <div class="col-md-4 mb-4">
+                <div class="card holographic h-100">
+                    {% if note.file_path %}
+                        <img src="{{ url_for('static', filename='uploads/' + note.file_path) }}" class="card-img-top" alt="Attachment" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ note.title }}</h5>
+                        <p class="card-text">{{ note.content[:150] }}{% if note.content|length > 150 %}...{% endif %}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <small class="text-muted">{{ note.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        <div class="mt-3">
+                            <a href="{{ url_for('notes.edit_note', id=note.id) }}" class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></a>
+                            <form action="{{ url_for('notes.delete_note', id=note.id) }}" method="post" style="display:inline;" onsubmit="return confirm('Удалить заметку?');">
+                                <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">У вас пока нет заметок. Создайте первую!</div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

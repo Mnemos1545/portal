@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Мои события{% endblock %}
+{% block content %}
+    <h1 class="mb-4"><i class="fas fa-calendar-alt me-3"></i>Мои события</h1>
+    <a href="{{ url_for('events.create_event') }}" class="btn btn-primary mb-4"><i class="fas fa-plus me-2"></i>Создать событие</a>
+
+    <div class="row">
+        {% for event in events %}
+            <div class="col-md-4 mb-4">
+                <div class="card holographic h-100">
+                    {% if event.file_path %}
+                        <img src="{{ url_for('static', filename='uploads/' + event.file_path) }}" class="card-img-top" alt="Attachment" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ event.title }}</h5>
+                        <p class="card-text">{{ event.description[:150] }}{% if event.description|length > 150 %}...{% endif %}</p>
+                        <p class="card-text"><small><i class="far fa-clock me-1"></i>{{ event.datetime.strftime('%Y-%m-%d %H:%M') }}</small></p>
+                        <p class="card-text"><small><i class="fas fa-map-marker-alt me-1"></i>{{ event.location }}</small></p>
+                        <p class="card-text">
+                            <small><i class="fas fa-bell me-1"></i>За {{ event.reminder_minutes }} мин.</small>
+                            {% if event.reminder_sent %}
+                                <span class="badge bg-success ms-2">Уведомление отправлено</span>
+                            {% endif %}
+                        </p>
+                        <p class="card-text"><small class="text-muted">Участников: {{ event.participants.filter_by(status='accepted').count() }}</small></p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <a href="{{ url_for('events.view_event', id=event.id) }}" class="btn btn-sm btn-primary"><i class="fas fa-eye"></i></a>
+                        {% if event.author == current_user %}
+                        <a href="{{ url_for('events.edit_event', id=event.id) }}" class="btn btn-sm btn-secondary"><i class="fas fa-edit"></i></a>
+                        <form action="{{ url_for('events.delete_event', id=event.id) }}" method="post" style="display:inline;" onsubmit="return confirm('Удалить событие?');">
+                            <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">У вас пока нет событий. Создайте первое!</div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

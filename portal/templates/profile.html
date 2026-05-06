@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h1 class="mb-4 text-center">Профиль пользователя</h1>
+            <form method="post" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <img src="{{ url_for('static', filename='uploads/' + (user.avatar or 'default_avatar.png')) }}" class="img-fluid rounded-circle mb-3" style="max-width: 150px; height: 150px; object-fit: cover;" alt="Avatar">
+                        <div class="mb-3">
+                            <label for="avatar" class="form-label">Сменить аватар</label>
+                            <input type="file" class="form-control" id="avatar" name="avatar" accept="image/*">
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Имя пользователя</label>
+                            <input type="text" class="form-control" id="username" name="username" value="{{ user.username }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ user.email }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="bio" class="form-label">О себе</label>
+                            <textarea class="form-control" id="bio" name="bio" rows="4">{{ user.bio or '' }}</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="telegram_chat_id" class="form-label">Telegram Chat ID</label>
+                            <input type="text" class="form-control" id="telegram_chat_id" name="telegram_chat_id" value="{{ user.telegram_chat_id or '' }}">
+                            <div class="form-text text-muted">Скопируйте ID из ответа бота на команду /start</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Способ уведомлений</label>
+                            <select class="form-select notification-select" name="notification_method">
+                                <option value="none" {% if user.notification_method == 'none' %}selected{% endif %}>Не уведомлять</option>
+                                <option value="telegram" {% if user.notification_method == 'telegram' %}selected{% endif %}>Только Telegram</option>
+                                <option value="browser" {% if user.notification_method == 'browser' %}selected{% endif %}>Только браузер</option>
+                                <option value="both" {% if user.notification_method == 'both' %}selected{% endif %}>Telegram и браузер</option>
+                            </select>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="show_events_to_friends" name="show_events_to_friends" {% if user.show_events_to_friends %}checked{% endif %}>
+                            <label class="form-check-label" for="show_events_to_friends">Показывать мои события друзьям</label>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="allow_friend_adding" name="allow_friend_adding" {% if user.allow_friend_adding %}checked{% endif %}>
+                            <label class="form-check-label" for="allow_friend_adding">Разрешить другим добавлять меня в друзья</label>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="allow_event_invites" name="allow_event_invites" {% if user.allow_event_invites %}checked{% endif %}>
+                            <label class="form-check-label" for="allow_event_invites">Разрешить друзьям приглашать меня на события</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Сохранить изменения</button>
+                    </div>
+                </div>
+            </form>
+            <hr>
+            <div class="text-center">
+                <a href="{{ url_for('friends.list_friends') }}" class="btn btn-outline-light">Управление друзьями</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактировать' if event else 'Создать' }} событие{% endblock %}
+{% block content %}
+    <h1 class="mb-4">{{ 'Редактировать' if event else 'Создать' }} событие</h1>
+    <form method="post" enctype="multipart/form-data" class="card p-4">
+        <div class="mb-3">
+            <label for="title" class="form-label">Название</label>
+            <input type="text" class="form-control" id="title" name="title" value="{{ event.title if event else '' }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Описание</label>
+            <textarea class="form-control" id="description" name="description" rows="3">{{ event.description if event else '' }}</textarea>
+        </div>
+        <div class="mb-3">
+            <label for="datetime" class="form-label">Дата и время</label>
+            <input type="text" class="form-control" id="datetime" name="datetime" placeholder="Выберите дату и время" value="{{ event.datetime.strftime('%Y-%m-%d %H:%M') if event else '' }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="location" class="form-label">Место</label>
+            <input type="text" class="form-control" id="location" name="location" value="{{ event.location if event else '' }}">
+        </div>
+        <div class="mb-3">
+            <label for="reminder_minutes" class="form-label">Напоминание (за минут до)</label>
+            <input type="number" class="form-control" id="reminder_minutes" name="reminder_minutes" value="{{ event.reminder_minutes if event else 0 }}" min="0">
+            <small class="form-text text-muted">Укажите 0, чтобы не отправлять напоминание</small>
+        </div>
+        <div class="mb-3">
+            <label for="file" class="form-label">Вложение (необязательно)</label>
+            <input type="file" class="form-control" id="file" name="file">
+            {% if event and event.file_path %}
+                <p class="mt-2">Текущий файл: <a href="{{ url_for('static', filename='uploads/' + event.file_path) }}" target="_blank" class="text-info">{{ event.file_path }}</a></p>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label mb-3">Пригласить друзей (необязательно)</label>
+            {% if friends %}
+                <div class="row">
+                    {% for friend in friends %}
+                        <div class="col-md-4 col-sm-6 mb-3">
+                            <div class="card holographic h-100">
+                                <div class="card-body text-center">
+                                    <img src="{{ url_for('static', filename='uploads/' + (friend.avatar or 'default_avatar.png')) }}"
+                                         class="rounded-circle mb-2"
+                                         style="width: 60px; height: 60px; object-fit: cover;"
+                                         alt="Avatar">
+                                    <h6 class="card-title">{{ friend.username }}</h6>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="friends" value="{{ friend.id }}" id="friend_{{ friend.id }}">
+                                        <label class="form-check-label" for="friend_{{ friend.id }}">
+                                            Пригласить
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted">У вас пока нет друзей, которых можно пригласить, или они не разрешают приглашения.</p>
+            {% endif %}
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a href="{{ url_for('events.list_events') }}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+
+    <script>
+        flatpickr("#datetime", {
+            enableTime: true,
+            dateFormat: "Y-m-d H:i",
+            time_24hr: true,
+            locale: "ru",
+            minDate: "today",
+            minuteIncrement: 5
+        });
+    </script>
+{% endblock %}

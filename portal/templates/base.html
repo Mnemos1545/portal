@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}MyPortal{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
+    <style>
+        .notification-badge {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="square_box box_three"></div>
+    <div class="square_box box_four"></div>
+
+    <div class="loader loader--hidden" id="loader">
+        <div class="spinner">
+            <div class="spinner-circle"></div>
+            <div class="spinner-circle"></div>
+            <div class="spinner-circle"></div>
+            <div class="spinner-circle"></div>
+        </div>
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <div class="notification-widget" id="notificationWidget">
+        <div class="notification-bell" id="notificationBell">
+            <i class="fas fa-bell"></i>
+            {% if notification_count > 0 %}
+                <span class="notification-count">{{ notification_count }}</span>
+            {% endif %}
+        </div>
+        <div class="notification-panel" id="notificationPanel">
+            <h5>Уведомления</h5>
+            {% if notifications %}
+                <ul class="notification-list">
+                {% for note in notifications %}
+                    <li class="notification-item">
+                        <a href="{{ note.url }}" onclick="this.closest('.notification-item').style.display='none'">
+                            {% if note.type == 'friend_request' %}
+                                <img src="{{ url_for('static', filename='uploads/' + (note.avatar or 'default_avatar.png')) }}" class="notification-avatar">
+                                <span>{{ note.text }}</span>
+                            {% elif note.type == 'event_invite' %}
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>{{ note.text }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">Нет новых уведомлений</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-cube me-2"></i>MyPortal
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('notes.list_notes') }}"><i class="fas fa-sticky-note me-1"></i>Заметки</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('events.list_events') }}"><i class="fas fa-calendar-alt me-1"></i>События</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('friends.list_friends') }}"><i class="fas fa-user-friends me-1"></i>Друзья</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.profile') }}"><i class="fas fa-user me-1"></i>Профиль</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-1"></i>Выход</a></li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Вход</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Регистрация</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    {% set alert_class = category if category not in ['message', 'success', 'info', 'warning', 'danger', 'primary'] else category %}
+                    {% if alert_class == 'message' %}
+                        {% set alert_class = 'info' %}
+                    {% endif %}
+                    <div class="alert fade alert-simple alert-{{ alert_class }} alert-dismissible text-left show" role="alert">
+                        <button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true"><i class="fa fa-times"></i></span>
+                        </button>
+                        {% if alert_class == 'success' %}
+                            <i class="start-icon far fa-check-circle"></i>
+                        {% elif alert_class == 'info' %}
+                            <i class="start-icon fa fa-info-circle"></i>
+                        {% elif alert_class == 'warning' %}
+                            <i class="start-icon fa fa-exclamation-triangle"></i>
+                        {% elif alert_class == 'danger' %}
+                            <i class="start-icon far fa-times-circle"></i>
+                        {% elif alert_class == 'primary' %}
+                            <i class="start-icon fa fa-thumbs-up"></i>
+                        {% else %}
+                            <i class="start-icon fa fa-bell"></i>
+                        {% endif %}
+                        <strong class="font__weight-semibold">{{ message }}</strong>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <div class="notification-badge" id="notification-permission" style="display: none;">
+        <button class="btn btn-primary" onclick="requestNotificationPermission()">
+            <i class="fas fa-bell"></i> Включить уведомления
+        </button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loader').classList.add('loader--hidden');
+            }, 500);
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target.tagName === 'A' && !e.target.target && e.target.href) {
+                document.getElementById('loader').classList.remove('loader--hidden');
+            }
+        });
+
+        function requestNotificationPermission() {
+            if (!("Notification" in window)) {
+                alert("Ваш браузер не поддерживает уведомления");
+                return;
+            }
+            Notification.requestPermission().then(function(permission) {
+                if (permission === "granted") {
+                    document.getElementById('notification-permission').style.display = 'none';
+                    new Notification("Уведомления включены!", {
+                        body: "Теперь вы будете получать напоминания о событиях",
+                        icon: "{{ url_for('static', filename='favicon.ico') }}"
+                    });
+                }
+            });
+        }
+
+        if ("Notification" in window && Notification.permission === "default") {
+            document.getElementById('notification-permission').style.display = 'block';
+        }
+
+        function showNotification(title, options) {
+            if ("Notification" in window && Notification.permission === "granted") {
+                new Notification(title, options);
+            }
+        }
+
+        {% if current_user.is_authenticated %}
+        function checkUpcomingNotifications() {
+            fetch('/api/notifications/upcoming')
+                .then(response => response.json())
+                .then(events => {
+                    events.forEach(event => {
+                        showNotification(`🔔 Напоминание: ${event.title}`, {
+                            body: `Время: ${event.datetime}\nМесто: ${event.location || 'не указано'}`,
+                            icon: "{{ url_for('static', filename='favicon.ico') }}"
+                        });
+                        fetch('/api/notifications/mark_shown', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ event_id: event.id })
+                        });
+                    });
+                })
+                .catch(err => console.error('Ошибка проверки уведомлений:', err));
+        }
+
+        setInterval(checkUpcomingNotifications, 30000);
+        checkUpcomingNotifications();
+        {% endif %}
+
+        (function() {
+            const widget = document.getElementById('notificationWidget');
+            const bell = document.getElementById('notificationBell');
+            const panel = document.getElementById('notificationPanel');
+            if (!widget || !bell || !panel) return;
+
+            let hideTimeout = null;
+
+            function showPanel() {
+                if (hideTimeout) clearTimeout(hideTimeout);
+                widget.classList.add('hover');
+                panel.style.pointerEvents = 'all';
+                panel.style.opacity = '1';
+                panel.style.transform = 'translateX(0)';
+            }
+
+            function hidePanel() {
+                hideTimeout = setTimeout(() => {
+                    widget.classList.remove('hover');
+                    panel.style.pointerEvents = 'none';
+                    panel.style.opacity = '0';
+                    panel.style.transform = 'translateX(100%)';
+                }, 200);
+            }
+
+            bell.addEventListener('mouseenter', showPanel);
+            bell.addEventListener('mouseleave', function(e) {
+                if (!panel.contains(e.relatedTarget)) {
+                    hidePanel();
+                }
+            });
+
+            panel.addEventListener('mouseenter', function() {
+                if (hideTimeout) clearTimeout(hideTimeout);
+            });
+            panel.addEventListener('mouseleave', function(e) {
+                if (!bell.contains(e.relatedTarget)) {
+                    hidePanel();
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!widget.contains(e.target)) {
+                    hidePanel();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

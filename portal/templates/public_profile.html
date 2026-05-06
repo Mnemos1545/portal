@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ user.username }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <div class="text-center mb-4">
+                <div class="avatar-wrapper {% if user.is_elite %}avatar-elite{% endif %}" style="display: inline-block; position: relative;">
+                    <img src="{{ url_for('static', filename='uploads/' + (user.avatar or 'default_avatar.png')) }}"
+                         class="rounded-circle"
+                         style="width: 150px; height: 150px; object-fit: cover; border: 3px solid var(--blue-primary);"
+                         alt="Avatar">
+                </div>
+                <h1 class="mt-3">{{ user.username }}</h1>
+                {% if user.bio %}
+                    <p class="lead">{{ user.bio }}</p>
+                {% else %}
+                    <p class="text-muted">Пользователь пока ничего не написал о себе.</p>
+                {% endif %}
+            </div>
+
+            {% if can_see_events %}
+                <hr>
+                <h3 class="mb-4">События пользователя</h3>
+                {% if events %}
+                    <div class="row">
+                        {% for event in events %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card holographic">
+                                    <div class="card-body">
+                                        <h5 class="card-title">{{ event.title }}</h5>
+                                        <p class="card-text">{{ event.description[:100] }}{% if event.description|length > 100 %}...{% endif %}</p>
+                                        <p class="card-text"><small><i class="far fa-clock me-1"></i>{{ event.datetime.strftime('%Y-%m-%d %H:%M') }}</small></p>
+                                        <p class="card-text"><small><i class="fas fa-map-marker-alt me-1"></i>{{ event.location }}</small></p>
+                                        <a href="{{ url_for('events.view_event', id=event.id) }}" class="btn btn-sm btn-outline-light">Подробнее</a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {% if current_user.is_authenticated and current_user.id == user.id %}
+                        <p class="text-muted">У вас пока нет событий. <a href="{{ url_for('events.create_event') }}">Создать событие</a></p>
+                    {% else %}
+                        <p class="text-muted">У пользователя пока нет событий.</p>
+                    {% endif %}
+                {% endif %}
+            {% endif %}
+
+            <div class="text-center mt-4">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.id == user.id %}
+                        <a href="{{ url_for('auth.profile') }}" class="btn btn-primary">Редактировать профиль</a>
+                    {% else %}
+                        {% if current_user.is_friend_with(user) %}
+                            <span class="badge bg-success mb-2">Вы друзья</span>
+                            <form action="{{ url_for('friends.remove_friend', friend_id=user.id) }}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-danger" onclick="return confirm('Удалить из друзей?')">Удалить из друзей</button>
+                            </form>
+                        {% elif user.has_pending_request_from(current_user) %}
+                            <span class="badge bg-warning">Запрос отправлен, ожидает ответа</span>
+                        {% elif current_user.has_pending_request_from(user) %}
+                            <span class="badge bg-info">Вам поступил запрос в друзья</span>
+                            <div class="mt-2">
+                                <a href="{{ url_for('friends.accept_request', request_id=user.id) }}" class="btn btn-sm btn-success">Принять</a>
+                                <a href="{{ url_for('friends.decline_request', request_id=user.id) }}" class="btn btn-sm btn-danger">Отклонить</a>
+                            </div>
+                        {% elif user.allow_friend_adding %}
+                            <form action="{{ url_for('friends.send_request', user_id=user.id) }}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-primary">Добавить в друзья</button>
+                            </form>
+                        {% else %}
+                            <span class="badge bg-secondary">Не принимает заявки</span>
+                        {% endif %}
+                    {% endif %}
+                {% else %}
+                    <p><a href="{{ url_for('auth.login') }}">Войдите</a>, чтобы добавить в друзья.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

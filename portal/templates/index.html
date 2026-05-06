@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+    <div class="row align-items-center min-vh-75 py-5">
+        <div class="col-lg-6">
+            <h1 class="display-3 fw-bold mb-4" style="font-size: 4rem;">
+                Добро пожаловать<br>в <span style="background: linear-gradient(135deg, #4facfe, #00c6fb); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">MyPortal</span>
+            </h1>
+            <p class="lead mb-4">Ваши заметки и события с космическими эффектами. Управляйте временем и идеями стильно.</p>
+            {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg me-3">Начать <i class="fas fa-rocket ms-2"></i></a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">Войти</a>
+            {% endif %}
+        </div>
+        <div class="col-lg-6">
+            <div class="cube-container">
+                <div class="cube">
+                    <div class="face front">N</div>
+                    <div class="face back">O</div>
+                    <div class="face right">T</div>
+                    <div class="face left">E</div>
+                    <div class="face top">S</div>
+                    <div class="face bottom">!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if current_user.is_authenticated %}
+        <div class="row mt-5">
+            <div class="col-md-6 mb-4">
+                <h2 class="mb-4"><i class="fas fa-sticky-note me-2"></i>Последние заметки</h2>
+                {% if notes %}
+                    <div class="row">
+                        {% for note in notes %}
+                            <div class="col-12 mb-3">
+                                <div class="card holographic">
+                                    <div class="card-body">
+                                        <h5 class="card-title">{{ note.title }}</h5>
+                                        <p class="card-text">{{ note.content[:100] }}{% if note.content|length > 100 %}...{% endif %}</p>
+                                        <small class="text-muted">{{ note.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                                        <a href="{{ url_for('notes.edit_note', id=note.id) }}" class="btn btn-sm btn-outline-light mt-2"><span>Открыть</span></a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>У вас пока нет заметок.</p>
+                {% endif %}
+                <a href="{{ url_for('notes.create_note') }}" class="btn btn-primary mt-2">Создать заметку</a>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <h2 class="mb-4"><i class="fas fa-calendar-alt me-2"></i>Предстоящие события</h2>
+                {% if events %}
+                    <div class="row">
+                        {% for event in events %}
+                            <div class="col-12 mb-3">
+                                <div class="card holographic">
+                                    <div class="card-body">
+                                        <h5 class="card-title">{{ event.title }}</h5>
+                                        <p class="card-text">{{ event.description[:100] }}{% if event.description|length > 100 %}...{% endif %}</p>
+                                        <small class="text-muted">
+                                            <i class="far fa-clock me-1"></i>{{ event.datetime.strftime('%Y-%m-%d %H:%M') }}
+                                            <i class="fas fa-map-marker-alt ms-3 me-1"></i>{{ event.location }}
+                                        </small>
+                                        <a href="{{ url_for('events.edit_event', id=event.id) }}" class="btn btn-sm btn-outline-light mt-2 d-block"><span>Подробнее</span></a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>У вас пока нет событий.</p>
+                {% endif %}
+                <a href="{{ url_for('events.create_event') }}" class="btn btn-primary mt-2">Создать событие</a>
+            </div>
+        </div>
+    {% else %}
+        <div class="row mt-5 text-center">
+            <h2 class="mb-4">Присоединяйтесь к сообществу</h2>
+            <div class="col-12 d-flex justify-content-center">
+                <ul class="social-tiles">
+                    <li>
+                        <a href="https://t.me/+3l2LmEq9vfMwZDcy" class="telegram">
+                            <span>Telegram</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="vk">
+                            <span>VKontakte</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
