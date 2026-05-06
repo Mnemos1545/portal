@@ -34,8 +34,8 @@ externalPort = 80
 channel = "stable-25_05"
 
 [deployment]
-deploymentTarget = "vm"
-run = ["bash", "portal/start.sh"]
+deploymentTarget = "autoscale"
+run = ["gunicorn", "--bind=0.0.0.0:5000", "--reuse-port", "--chdir", "portal", "wsgi:app"]
 build = ["pip", "install", "-q", "-r", "portal/requirements.txt"]
 
 [postMerge]
