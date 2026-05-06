@@ -28,16 +28,25 @@ async def _run_polling_async(token: str):
     logger.info("🤖 Telegram polling запущен")
     async with application:
         await application.start()
-        await application.updater.start_polling()
+        await application.updater.start_polling(drop_pending_updates=True)
         await asyncio.Event().wait()
 
 
 def run_polling(token: str):
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
-    try:
-        loop.run_until_complete(_run_polling_async(token))
-    except Exception as e:
-        logger.error(f"❌ Ошибка Telegram polling: {e}")
-    finally:
-        loop.close()
+    retry_delay = 5
+    while True:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        try:
+            loop.run_until_complete(_run_polling_async(token))
+            break
+        except Exception as e:
+            logger.error(f"❌ Ошибка Telegram polling: {e}")
+            logger.info(f"🔄 Повтор через {retry_delay} сек...")
+            loop.close()
+            import time
+            time.sleep(retry_delay)
+            retry_delay = min(retry_delay * 2, 60)
+        finally:
+            if not loop.is_closed():
+                loop.close()

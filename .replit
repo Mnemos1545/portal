@@ -36,3 +36,7 @@ channel = "stable-25_05"
 [deployment]
 deploymentTarget = "vm"
 run = ["bash", "portal/start.sh"]
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 120000
