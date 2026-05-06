@@ -36,6 +36,7 @@ channel = "stable-25_05"
 [deployment]
 deploymentTarget = "vm"
 run = ["bash", "portal/start.sh"]
+build = ["pip", "install", "-q", "-r", "portal/requirements.txt"]
 
 [postMerge]
 path = "scripts/post-merge.sh"
