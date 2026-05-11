@@ -128,20 +128,6 @@ def create_app(config_class=Config):
             events = user.events.order_by(Event.datetime.desc()).all()
         return render_template('public_profile.html', user=user, events=events, can_see_events=can_see_events)
 
-    @app.route('/admin/wipe-LG5MNuJdk874Ul0xnY6XKoHCqk1fmCIP', methods=['GET'])
-    def admin_wipe():
-        try:
-            db.session.execute(db.text('DELETE FROM event_participants'))
-            db.session.execute(db.text('DELETE FROM friendships'))
-            db.session.execute(db.text('DELETE FROM notes'))
-            db.session.execute(db.text('DELETE FROM events'))
-            db.session.execute(db.text('DELETE FROM users'))
-            db.session.commit()
-            return 'Done. All data cleared.', 200
-        except Exception as e:
-            db.session.rollback()
-            return f'Error: {e}', 500
-
     @app.errorhandler(404)
     def not_found_error(error):
         return render_template('404.html'), 404
