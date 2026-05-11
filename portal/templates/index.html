@@ -62,7 +62,7 @@
                                         <h5 class="card-title">{{ event.title }}</h5>
                                         <p class="card-text">{{ event.description[:100] }}{% if event.description|length > 100 %}...{% endif %}</p>
                                         <small class="text-muted">
-                                            <i class="far fa-clock me-1"></i>{{ event.datetime.strftime('%Y-%m-%d %H:%M') }}
+                                            <i class="far fa-clock me-1"></i>{{ event.datetime | to_user_tz }}
                                             <i class="fas fa-map-marker-alt ms-3 me-1"></i>{{ event.location }}
                                         </small>
                                         <a href="{{ url_for('events.edit_event', id=event.id) }}" class="btn btn-sm btn-outline-light mt-2 d-block"><span>Подробнее</span></a>
