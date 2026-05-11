@@ -171,6 +171,15 @@
         }
 
         {% if current_user.is_authenticated %}
+        (function() {
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            fetch('/api/set_timezone', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({timezone: tz})
+            });
+        })();
+
         function checkUpcomingNotifications() {
             fetch('/api/notifications/upcoming')
                 .then(response => response.json())

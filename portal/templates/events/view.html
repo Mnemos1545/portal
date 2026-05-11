@@ -4,7 +4,7 @@
 <div class="card p-4">
     <h1>{{ event.title }}</h1>
     <p class="lead">{{ event.description }}</p>
-    <p><i class="far fa-clock me-2"></i>{{ event.datetime.strftime('%Y-%m-%d %H:%M') }}</p>
+    <p><i class="far fa-clock me-2"></i>{{ event.datetime | to_user_tz }}</p>
     <p><i class="fas fa-map-marker-alt me-2"></i>{{ event.location or 'Не указано' }}</p>
     <p><i class="fas fa-bell me-2"></i>Напоминание за {{ event.reminder_minutes }} мин.</p>
     {% if event.file_path %}

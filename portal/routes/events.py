@@ -5,6 +5,7 @@ from werkzeug.utils import secure_filename
 import os
 import uuid
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from utils.telegram_bot import get_bot
 
 events_bp = Blueprint('events', __name__)
@@ -13,6 +14,15 @@ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'pdf', 'txt', 'doc', 'docx'}
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def local_to_utc(naive_dt, tz_name):
+    tz = ZoneInfo(tz_name or 'UTC')
+    utc = ZoneInfo('UTC')
+    return naive_dt.replace(tzinfo=tz).astimezone(utc).replace(tzinfo=None)
+
+def utc_to_local(naive_dt, tz_name):
+    tz = ZoneInfo(tz_name or 'UTC')
+    return naive_dt.replace(tzinfo=ZoneInfo('UTC')).astimezone(tz)
 
 @events_bp.route('/')
 @login_required
@@ -71,8 +81,9 @@ def create_event():
             flash('Требуются заголовок и дата.')
             return redirect(url_for('events.create_event'))
         try:
-            event_datetime = datetime.fromisoformat(datetime_str)
-        except ValueError:
+            event_datetime_local = datetime.fromisoformat(datetime_str)
+            event_datetime = local_to_utc(event_datetime_local, current_user.timezone)
+        except (ValueError, Exception):
             flash('Неверный формат даты. Используйте ГГГГ-ММ-ДД ЧЧ:ММ')
             return redirect(url_for('events.create_event'))
 
@@ -109,8 +120,9 @@ def create_event():
                     if friend.telegram_chat_id and friend.notification_method in ['telegram', 'both'] and bot:
                         accept_url = url_for('events.accept_invite', invite_id=participant.id, _external=True)
                         decline_url = url_for('events.decline_invite', invite_id=participant.id, _external=True)
+                        friend_local = utc_to_local(event_datetime, friend.timezone)
                         text = f"📅 {current_user.username} приглашает вас на событие «{event.title}».\n\n"
-                        text += f"Время: {event.datetime.strftime('%Y-%m-%d %H:%M')}\n"
+                        text += f"Время: {friend_local.strftime('%Y-%m-%d %H:%M')}\n"
                         text += f"Место: {event.location or 'не указано'}\n\n"
                         text += f"Принять: {accept_url}\nОтклонить: {decline_url}"
                         bot.send_message(friend.telegram_chat_id, text)
@@ -151,8 +163,9 @@ def edit_event(id):
         event.location = request.form.get('location')
         event.reminder_minutes = request.form.get('reminder_minutes', 0, type=int)
         try:
-            event.datetime = datetime.fromisoformat(datetime_str)
-        except ValueError:
+            event_datetime_local = datetime.fromisoformat(datetime_str)
+            event.datetime = local_to_utc(event_datetime_local, current_user.timezone)
+        except (ValueError, Exception):
             flash('Неверный формат даты.')
             return redirect(url_for('events.edit_event', id=id))
 
@@ -181,8 +194,9 @@ def edit_event(id):
                     if friend.telegram_chat_id and friend.notification_method in ['telegram', 'both'] and bot:
                         accept_url = url_for('events.accept_invite', invite_id=participant.id, _external=True)
                         decline_url = url_for('events.decline_invite', invite_id=participant.id, _external=True)
+                        friend_local = utc_to_local(event.datetime, friend.timezone)
                         text = f"📅 {current_user.username} приглашает вас на событие «{event.title}».\n\n"
-                        text += f"Время: {event.datetime.strftime('%Y-%m-%d %H:%M')}\n"
+                        text += f"Время: {friend_local.strftime('%Y-%m-%d %H:%M')}\n"
                         text += f"Место: {event.location or 'не указано'}\n\n"
                         text += f"Принять: {accept_url}\nОтклонить: {decline_url}"
                         bot.send_message(friend.telegram_chat_id, text)
@@ -191,8 +205,8 @@ def edit_event(id):
         flash('Событие изменено.')
         return redirect(url_for('events.list_events'))
 
-    event_datetime = event.datetime.isoformat(timespec='minutes') if event.datetime else ''
-    return render_template('events/form.html', event=event, event_datetime=event_datetime, friends=friends)
+    event_datetime_local = utc_to_local(event.datetime, current_user.timezone).strftime('%Y-%m-%d %H:%M') if event.datetime else ''
+    return render_template('events/form.html', event=event, event_datetime=event_datetime_local, friends=friends)
 
 @events_bp.route('/<int:id>/delete', methods=['POST'])
 @login_required
@@ -271,8 +285,9 @@ def invite_participant(id):
     if user.telegram_chat_id and user.notification_method in ['telegram', 'both'] and bot:
         accept_url = url_for('events.accept_invite', invite_id=invite.id, _external=True)
         decline_url = url_for('events.decline_invite', invite_id=invite.id, _external=True)
+        user_local = utc_to_local(event.datetime, user.timezone)
         text = f"📅 {current_user.username} приглашает вас на событие «{event.title}».\n\n"
-        text += f"Время: {event.datetime.strftime('%Y-%m-%d %H:%M')}\n"
+        text += f"Время: {user_local.strftime('%Y-%m-%d %H:%M')}\n"
         text += f"Место: {event.location or 'не указано'}\n\n"
         text += f"Принять: {accept_url}\nОтклонить: {decline_url}"
         bot.send_message(user.telegram_chat_id, text)

@@ -13,7 +13,7 @@
         </div>
         <div class="mb-3">
             <label for="datetime" class="form-label">Дата и время</label>
-            <input type="text" class="form-control" id="datetime" name="datetime" placeholder="Выберите дату и время" value="{{ event.datetime.strftime('%Y-%m-%d %H:%M') if event else '' }}" required>
+            <input type="text" class="form-control" id="datetime" name="datetime" placeholder="Выберите дату и время" value="{{ event_datetime if event_datetime is defined and event_datetime else '' }}" required>
         </div>
         <div class="mb-3">
             <label for="location" class="form-label">Место</label>

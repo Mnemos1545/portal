@@ -18,6 +18,7 @@ class User(UserMixin, db.Model):
     show_events_to_friends = db.Column(db.Boolean, default=True)
     allow_friend_adding = db.Column(db.Boolean, default=True)
     allow_event_invites = db.Column(db.Boolean, default=True)
+    timezone = db.Column(db.String(50), default='UTC')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     notes = db.relationship('Note', backref='author', lazy='dynamic', cascade='all, delete-orphan')

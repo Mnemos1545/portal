@@ -1,7 +1,8 @@
 from flask import Blueprint, jsonify, request
 from flask_login import login_required, current_user
 from models import db, Note, Event, EventParticipant
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 api_bp = Blueprint('api', __name__)
 
@@ -88,30 +89,47 @@ def delete_event_api(id):
     db.session.commit()
     return jsonify({'message': 'Event deleted'})
 
+@api_bp.route('/set_timezone', methods=['POST'])
+@login_required
+def set_timezone():
+    data = request.get_json() or {}
+    tz_name = data.get('timezone', 'UTC')
+    try:
+        ZoneInfo(tz_name)
+    except (ZoneInfoNotFoundError, Exception):
+        return jsonify({'error': 'Invalid timezone'}), 400
+    current_user.timezone = tz_name
+    db.session.commit()
+    return jsonify({'ok': True})
+
 @api_bp.route('/notifications/upcoming', methods=['GET'])
 @login_required
 def get_upcoming_notifications():
-    now = datetime.now()
+    now = datetime.utcnow()
     as_participant = EventParticipant.query.filter_by(user_id=current_user.id, status='accepted').subquery()
     events_as_participant = Event.query.join(as_participant, Event.id == as_participant.c.event_id).filter(
         Event.reminder_minutes > 0,
         Event.browser_notification_sent == False,
-        Event.datetime <= now + timedelta(hours=1)
+        Event.datetime > now,
+        Event.datetime <= now + timedelta(hours=24)
     )
     events_as_author = Event.query.filter_by(user_id=current_user.id).filter(
         Event.reminder_minutes > 0,
         Event.browser_notification_sent == False,
-        Event.datetime <= now + timedelta(hours=1)
+        Event.datetime > now,
+        Event.datetime <= now + timedelta(hours=24)
     )
     events = events_as_participant.union(events_as_author).all()
     result = []
+    user_tz = ZoneInfo(current_user.timezone or 'UTC')
     for event in events:
         reminder_time = event.datetime - timedelta(minutes=event.reminder_minutes)
         if now >= reminder_time:
+            local_dt = event.datetime.replace(tzinfo=ZoneInfo('UTC')).astimezone(user_tz)
             result.append({
                 'id': event.id,
                 'title': event.title,
-                'datetime': event.datetime.strftime('%Y-%m-%d %H:%M'),
+                'datetime': local_dt.strftime('%Y-%m-%d %H:%M'),
                 'location': event.location
             })
             event.browser_notification_sent = True

@@ -4,6 +4,7 @@ import threading
 
 from flask import Flask, render_template, url_for
 from flask_login import current_user
+from zoneinfo import ZoneInfo
 
 from config import Config
 from models import db, login_manager, User, Note, Event, Friendship, EventParticipant
@@ -38,6 +39,20 @@ def create_app(config_class=Config):
     app.register_blueprint(events_bp, url_prefix='/events')
     app.register_blueprint(friends_bp, url_prefix='/friends')
     app.register_blueprint(api_bp, url_prefix='/api')
+
+    @app.template_filter('to_user_tz')
+    def to_user_tz_filter(dt, user=None):
+        if dt is None:
+            return ''
+        if user is None:
+            user = current_user
+        try:
+            tz_name = user.timezone if user.is_authenticated else 'UTC'
+            tz = ZoneInfo(tz_name or 'UTC')
+            local_dt = dt.replace(tzinfo=ZoneInfo('UTC')).astimezone(tz)
+            return local_dt.strftime('%Y-%m-%d %H:%M')
+        except Exception:
+            return dt.strftime('%Y-%m-%d %H:%M')
 
     with app.app_context():
         db.create_all()
