@@ -114,38 +114,26 @@ body::after {
 }
 
 .btn-primary {
-    background: var(--blue-deep);
+    background: linear-gradient(135deg, #005bea, #4facfe, #00c6fb, #005bea);
+    background-size: 300% 300%;
+    animation: btn-gradient-shift 5s ease infinite;
     color: var(--white);
     border-radius: 30px;
 }
 
 .btn-primary::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: conic-gradient(from 0deg, var(--blue-light), var(--blue-dark), var(--blue-deep), var(--blue-primary), var(--blue-light));
-    opacity: 0;
-    transition: var(--transition);
-    z-index: -1;
-    animation: liquid-rotate 6s linear infinite;
-}
-
-.btn-primary:hover::before {
-    opacity: 1;
+    display: none;
 }
 
 .btn-primary:hover {
-    transform: scale(1.05) rotate(-1deg);
-    border-radius: 15px;
-    box-shadow: var(--shadow-lg);
+    transform: scale(1.05);
+    box-shadow: 0 8px 30px rgba(79, 172, 254, 0.5);
 }
 
-@keyframes liquid-rotate {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+@keyframes btn-gradient-shift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
 
 .btn-outline-light {
