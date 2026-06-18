@@ -248,7 +248,7 @@ body::after {
 }
 
 .card:hover::before {
-    opacity: 1;
+    opacity: 0.3;
     animation: card-glow 3s linear infinite;
 }
 
